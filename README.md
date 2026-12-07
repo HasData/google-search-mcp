@@ -13,7 +13,7 @@ https://mcp.hasdata.com/mcp?apis=google_serp
 [![Glama score](https://glama.ai/mcp/servers/HasData/google-search-mcp/badges/score.svg)](https://glama.ai/mcp/servers/HasData/google-search-mcp)
 [![tool contract](https://github.com/HasData/google-search-mcp/actions/workflows/contract.yml/badge.svg)](https://github.com/HasData/google-search-mcp/actions/workflows/contract.yml)
 [![MCP](https://img.shields.io/badge/MCP-remote%20%7C%20streamable%20HTTP-6366f1?style=flat-square)](https://modelcontextprotocol.io)
-[![Tools](https://img.shields.io/badge/tools-8-10b981?style=flat-square)](#tools)
+[![Tools](https://img.shields.io/badge/tools-9-10b981?style=flat-square)](#tools)
 - [Prompts and resources](#prompts-and-resources)
 [![npm](https://img.shields.io/npm/v/@hasdata/google-search-mcp?style=flat-square&logo=npm&label=npm&color=cb3837)](https://www.npmjs.com/package/@hasdata/google-search-mcp)
 [![PyPI](https://img.shields.io/pypi/v/hasdata-google-search-mcp?style=flat-square&logo=pypi&logoColor=white&label=PyPI&color=3775a9)](https://pypi.org/project/hasdata-google-search-mcp/)
@@ -82,7 +82,7 @@ Claude Desktop loads only local (stdio) servers from its config file, so it reac
 }
 ```
 
-Python instead of Node? Swap the launcher for the PyPI package, which `uvx` runs without a manual install:
+For Python instead of Node, swap the launcher for the PyPI package, which `uvx` runs without a manual install:
 
 ```json
 {
@@ -207,7 +207,7 @@ A client with OAuth support can instead add the URL as a custom connector and sk
 
 > Search Google Shopping for `nike air max`, then pull the full product card for the top result: every store selling it, the price range and the review breakdown.
 
-*Two calls. Shopping is 10 credits and returns a token per product, and the immersive product tool spends 5 to expand that token into stores, variants and reviews.*
+*Two calls, 10 credits each. Shopping returns a token per product, and the immersive product tool expands that token into stores, variants and reviews.*
 
 > Get the latest Google News for `artificial intelligence`, and separately the short-video results for `cooking pasta`.
 
@@ -224,13 +224,12 @@ The workflow leans on two chains. A SERP response hands back an `aiOverview` inl
 | `hasdata_google_serp_events_getEventInformation` | Event title, start date/time, venue name and address, ticket/source links, description, and thumbnail. 10 credits a call |
 | `hasdata_google_serp_immersive_product_getImmersive_e29f691177` | Multi-store offers (merchant, price, shipping, condition, URL), product specs, images, ratings, and the nextPageToken. 10 credits a call |
 | `hasdata_google_serp_news_getGoogleNews` | Article title, snippet, source publisher, published date, thumbnail, and URL, plus tokens for navigating topics, sub-sections, and story clusters. 10 credits a call |
-| `hasdata_google_serp_product_getProductInformation` | Product title, images, price, ratings, specs, merchant offers (seller, shipping, condition, total price), and review text depending on searchType. 10 credits a call |
 | `hasdata_google_serp_serp_getSearchResults` | Organic results (title, link, snippet, position), ads, knowledge graph, related searches, People Also Ask, local pack, featured snippets, AI Overview pageToken, and rich…. 10 credits a call |
 | `hasdata_google_serp_serp_light_getSearchResults` | Organic results (title, link, displayed link, snippet, sitelinks, extensions, date, rating and review count), AI Overview with its text blocks and source references,…. 5 credits a call |
 | `hasdata_google_serp_shopping_getSearchResults` | Product title, price, merchant/source, rating, reviews count, thumbnail, product link, productId, immersiveProductPageToken, and filter chips with hasdata_link for…. 10 credits a call |
 | `hasdata_google_serp_short_videos_getShortVideosSearchResults` | Video title, thumbnail, duration, source platform, channel/creator, publish date, and direct video URL. 10 credits a call |
 
-Ten tools, all read-only. Samples below are trimmed from real calls, and the results in them change as Google changes, so read them as shapes. Each tool name links to its endpoint reference.
+Nine tools, all read-only. Samples below are trimmed from real calls, and the results in them change as Google changes, so read them as shapes. Each tool name links to its endpoint reference.
 
 The samples are the payload, not the whole response. A `tools/call` result carries one text block, and that text is itself JSON holding `url`, `status`, `text` and `json`, with the scraped data under `json`. From a raw JSON-RPC response the path is `result.content[0].text`, parsed, then `.json`. A chat client unwraps that for you and code talking to the endpoint directly does not.
 
@@ -438,7 +437,7 @@ The server ships 5 prompts, ready-made workflows a client can offer instead of m
 | `google_short_videos` | Find short videos about a topic. |
 | `google_ai_mode` | Get Google AI Mode's answer with its sources. |
 
-Alongside them the server exposes 10 resources, one per parameter whose accepted values are a fixed list. Reading one is cheaper than learning the vocabulary from a rejected call, and it costs no credits. Each URI is `hasdata://google_serp/<parameter>`.
+Alongside them the server exposes 9 resources, one per parameter whose accepted values are a fixed list. Reading one is cheaper than learning the vocabulary from a rejected call, and it costs no credits. Each URI is `hasdata://google_serp/<parameter>`.
 
 | Parameter | Values | What it selects |
 | --- | ---: | --- |
@@ -446,7 +445,6 @@ Alongside them the server exposes 10 resources, one per parameter whose accepted
 | `hl` | 159 | The two-letter language code for the language you want to use for the search. |
 | `so` | 2 | Sort order for articles in a story. Use only with storyToken. |
 | `domain` | 195 | Google domain to use. Default is google.com. |
-| `searchType` | 3 | Parameter for fetching specific product information, such as 'offers', 'specs', or 'reviews'. |
 | `lr` | 43 | The 'lr' parameter specifies the language of the websites to return results from. This parameter filters results based on the language of the web content. |
 | `safe` | 2 | Adult Content Filtering option. |
 | `tbm` | 5 | Specify the type of search. |
@@ -511,7 +509,7 @@ Two rows decide it. If you only need to search your own sites and want Google's 
 
 ### What is a Google Search MCP server?
 
-A server that exposes Google search results as tools an AI client can call. The client sends a tool call over the Model Context Protocol, the server fetches the results page and returns structured JSON, and the model works with the result and never sees a page of HTML. This one exposes eight read-only tools and runs remotely, so the client connects to a URL and starts no local process.
+A server that exposes Google search results as tools an AI client can call. The client sends a tool call over the Model Context Protocol, the server fetches the results page and returns structured JSON, and the model works with the result and never sees a page of HTML. This one exposes nine read-only tools and runs remotely, so the client connects to a URL and starts no local process.
 
 ### Is SERP the same as Google Search here?
 

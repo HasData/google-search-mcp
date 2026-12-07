@@ -1,10 +1,10 @@
 // Tool contract test.
 //
 // The README documents its tools and a specific parameter set for each. The upstream server
-// exposes two more under ?apis=google_serp (an events tool Google has effectively retired, and a
-// product tool that returns nothing), which this repo deliberately does not document. So the
-// checks below assert that the eight documented tools exist with the parameters claimed, rather
-// than that the tool list is exactly eight.
+// exposes one more under ?apis=google_serp, an events tool Google has effectively retired, which
+// this repo lists and deliberately does not document further. So the checks below assert that the
+// eight documented tools exist with the parameters claimed, rather than that the tool list is
+// exactly eight.
 //
 // One test makes a real call. Listing tools accepts any non-empty key, so a contract check that
 // only lists tools stays green with a revoked or mistyped key. That single SERP call costs
